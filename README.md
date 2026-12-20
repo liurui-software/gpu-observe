@@ -11,22 +11,44 @@ pip install -r requirements.txt
 
 You can configure environment variables to send monitoring data via the OTLP/gRPC protocol to any backend that supports OpenTelemetry, or to an OpenTelemetry Collector.
 
-By default, the metrics are sent to an application listening on port 4317 on the local machine. Simply run:
+By default, the metrics are sent to an OpenTelemetry Collector or backend application listening on port 4317 on the local machine using GRPC protocol. Simply run:
 ```script
 python agent.py
 ```
 
-Or specify the address of your backend server (or OpenTelemetry Collector) before running:
-```script
-export OTEL_EXPORTER_OTLP_ENDPOINT="http://<OTel Backend>:4317"
-python agent.py
-```
+Refer to following table of environment variables for different protocols and addresses according to OpenTelemetry standard (the first sample value is the efault value):
 
-I have also prepared a Grafana Dashboard configuration (see dashboard.json) that includes the following charts:
-- GPU Usage %
-- GPU Memory Usage
-- GPU Temperature
-- GPU Power Consumption
-- Per Process GPU Memory Usage
+|Environment variable       | Sample value      | Note                 |
+|---------------------------|-------------------|----------------------|
+|OTEL_METRICS_EXPORTER      |otlp               |to otlp backend       |
+|                           |console            |to console            |
+|OTEL_EXPORTER_OTLP_PROTOCOL|grpc               |grpc protocol         |
+|                           |http/protobuf      |http/protobuf protocol|
+|OTEL_EXPORTER_OTLP_ENDPOINT|http://1.2.3.4:4317|                      |
+|                           |http://1.2.3.4:4318|                      |
+|OTEL_EXPORT_INTERVAL_MS    |5000               |in milliseconds       |
+|OTEL_SERVICE_NAME          |gpu-agent          |OTel service name     |
+|GPU_POLL_INTERVAL_SEC      |2                  |                      |
+|LLM_POLL_INTERVAL_SEC      |5                  |                      |
+|HOST_POLL_INTERVAL_SEC     |5                  |                      |
+|GPU_ENABLE_PROCESS_METRICS |True               |                      |
+|GPU_PROC_TOP_N             |50                 |                      |
+|HOST_METRICS               |True               |                      |
+|LLM_HTTP_TIMEOUT_SEC       |2.0                |                      |
+|GPU_TEMP_WARN_C            |85                 |                      |
+|GPU_MEM_WARN_PERCENT       |95                 |                      |
+|GPU_ALERT_COOLDOWN_SEC     |300                |                      |
+|LOG_LEVEL                  |INFO               |                      |
 
-For users who do not already have an OpenTelemetry backend, I also provide a Docker Compose script that can launch a local OpenTelemetry Collector container, an OpenTelemetry Prometheus container, and a Grafana container for immediate use.
+
+I have also prepared a Grafana Dashboard configuration (see gpu-observability-dashboard.json) that includes the following charts:
+- Overview
+- Alerts & Health
+- Compute
+- Memory
+- Power & Thermal
+- PCle
+- Processes & Services
+- LLM Servicing
+- Agent Host & Agent
+
